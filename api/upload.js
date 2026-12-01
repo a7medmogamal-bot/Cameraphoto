@@ -1,4 +1,5 @@
 export default async function handler(req, res) {
+  // إعدادات CORS
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -8,11 +9,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  // التحقق من المتغير
+  // التحقق من وجود مفتاح ImgBB في Vercel
   if (!process.env.IMGBB_API_KEY) {
     return res.status(500).json({
       error: "Server config error",
-      details: "Missing: IMGBB_API_KEY"
+      details: "Missing: IMGBB_API_KEY in Vercel Environment Variables"
     });
   }
 
@@ -35,15 +36,20 @@ export default async function handler(req, res) {
     formData.append('image', pureBase64);
     formData.append('key', process.env.IMGBB_API_KEY);
 
+    // ✅ إضافة User-Agent عشان Vercel ميتحظرش من ImgBB
     const response = await fetch('https://api.imgbb.com/1/upload', {
       method: 'POST',
-      body: formData
+      body: formData,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+      }
     });
 
     const result = await response.json();
 
+    // لو ImgBB رفض الطلب
     if (!result.success) {
-      throw new Error(result.error?.message || 'ImgBB upload failed');
+      throw new Error(result.error?.message || 'ImgBB rejected the upload');
     }
 
     // إرجاع الرابط
@@ -63,6 +69,7 @@ export default async function handler(req, res) {
   }
 }
 
+// زيادة حجم الـ Body المسموح بيه
 export const config = {
   api: { bodyParser: { sizeLimit: "10mb" } }
 };
