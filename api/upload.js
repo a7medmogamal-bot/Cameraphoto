@@ -1,4 +1,5 @@
-import { v2 as cloudinary } from "cloudinary";
+import pkg from "cloudinary";
+const { v2: cloudinary } = pkg;
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -17,7 +18,6 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  // 1) التحقق من متغيرات البيئة
   const missing = [];
   if (!process.env.CLOUDINARY_CLOUD_NAME) missing.push("CLOUDINARY_CLOUD_NAME");
   if (!process.env.CLOUDINARY_API_KEY)    missing.push("CLOUDINARY_API_KEY");
@@ -32,7 +32,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    // 2) التحقق من البيانات
     const { file } = req.body || {};
 
     if (!file) {
@@ -48,7 +47,6 @@ export default async function handler(req, res) {
       return res.status(413).json({ error: "Image too large (max 7MB)" });
     }
 
-    // 3) الرفع على Cloudinary
     const result = await cloudinary.uploader.upload(file, {
       folder: "simulation-captures",
       resource_type: "image"
@@ -60,12 +58,10 @@ export default async function handler(req, res) {
     });
 
   } catch (err) {
-    // 4) عرض تفاصيل الخطأ الحقيقية
     console.error("=== CLOUDINARY ERROR ===");
     console.error("Name:", err.name);
     console.error("Message:", err.message);
     console.error("HTTP Code:", err.http_code);
-    console.error("Full:", JSON.stringify(err, null, 2));
 
     return res.status(err.http_code || 500).json({
       error: "Upload failed",
