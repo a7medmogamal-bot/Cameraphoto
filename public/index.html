@@ -77,11 +77,11 @@
   /* الكاميرا */
   .video-wrap {
     position: relative;
-    border-radius: 12px;
+    border-radius: 16px;
     overflow: hidden;
     background: #000;
-    aspect-ratio: 4/3;
-    margin-bottom: 16px;
+    aspect-ratio: 3/4; /* تكبير الطول */
+    margin-bottom: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -89,17 +89,30 @@
     font-size: 14px;
   }
   #video {
-    width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);
+    width: 100%; height: 100%; object-fit: cover;
   }
   
-  .field { margin-bottom: 16px; }
-  .field label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; font-weight: 500; }
-  .field input {
-    width: 100%; padding: 14px 16px; background: #f9fafb;
-    border: 1px solid var(--card-border); border-radius: 10px;
-    color: var(--text); font-family: inherit; font-size: 15px; outline: none; transition: 0.2s;
+  /* زرار تقليب الكاميرا */
+  .btn-flip {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    width: 44px;
+    height: 44px;
+    background: rgba(0,0,0,0.5);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: 0.2s;
+    z-index: 10;
   }
-  .field input:focus { border-color: var(--accent); background: #fff; }
+  .btn-flip:hover { background: rgba(0,0,0,0.8); }
+  .btn-flip svg { width: 20px; height: 20px; }
   
   button { font-family: inherit; cursor: pointer; border: none; transition: 0.15s; }
   .btn-primary {
@@ -205,6 +218,11 @@
   .btn-ghost:hover { background: #e5e7eb; }
   .btn-accent { background: var(--accent); color: #fff; }
   .btn-accent:hover { background: #4f46e5; }
+
+  @media (max-width: 480px) {
+    .card { padding: 32px 24px; }
+    h1 { font-size: 22px; }
+  }
 </style>
 </head>
 <body>
@@ -221,25 +239,28 @@
     </div>
     <div class="brand-name">FaceTrace AI</div>
   </div>
-  <h1>اكتشف حساباتك</h1>
-  <p class="subtitle">التقط صورة لنفسك، وسيقوم الذكاء الاصطناعي بالبحث عن حساباتك على منصات التواصل الاجتماعي.</p>
+  <h1>اكتشف حسابات أي شخص</h1>
+  <p class="subtitle">التقط صورة لأي شخص، وسيقوم الذكاء الاصطناعي بالبحث عن حساباته على منصات التواصل الاجتماعي.</p>
   <button class="btn-primary" onclick="goToForm()" style="margin-bottom: 20px;">ابدأ البحث</button>
 </div>
 
-<!-- شاشة 2: البيانات والكاميرا -->
-<div id="screen-form" class="card hidden">
+<!-- شاشة 2: الكاميرا -->
+<div id="screen-form" class="card hidden" style="max-width: 480px;">
   <div class="progress"><span class="active"></span><span></span><span></span></div>
-  <h1>التحقق من الهوية</h1>
-  <p class="subtitle">التقط صورة لنفسك لبدء التحليل</p>
+  <h1>التقاط الصورة</h1>
+  <p class="subtitle">التقط صورة للشخص المطلوب البحث عنه</p>
   
   <div class="video-wrap" id="video-container">
     <video id="video" autoplay playsinline muted></video>
     <span id="camera-status">جاري تشغيل الكاميرا...</span>
-  </div>
-  
-  <div class="field">
-    <label for="phone">رقم الهاتف (اختياري للتحقق)</label>
-    <input id="phone" type="tel" placeholder="01XXXXXXXXX" maxlength="11" inputmode="numeric" dir="ltr" style="text-align:left;">
+    
+    <button id="btn-flip" class="btn-flip" onclick="switchCamera()" style="display: none;" title="تبديل الكاميرا">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 5h-3l-2-2H9L7 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/>
+        <circle cx="12" cy="13" r="4"/>
+        <path d="M18 9h.01"/>
+      </svg>
+    </button>
   </div>
   
   <label class="check-row">
@@ -255,7 +276,7 @@
 <div id="screen-processing" class="card hidden">
   <div class="progress"><span></span><span class="active"></span><span></span></div>
   <h1>جاري تحليل الملامح</h1>
-  <p class="subtitle">يقوم الذكاء الاصطناعي بمطابقة ملامحك مع قاعدة البيانات. يرجى الانتظار...</p>
+  <p class="subtitle">يقوم الذكاء الاصطناعي بمطابقة الملامح مع قاعدة البيانات. يرجى الانتظار...</p>
   <div class="spinner"></div>
   <p id="status" class="status">يرجى الإبقاء على الهاتف ثابتًا</p>
 </div>
@@ -311,7 +332,7 @@
       <p>تُشكّل هذه الاتفاقية ("الاتفاقية") عقداً قانونياً ملزماً بينك ("المستخدم" أو "أنت") وبين إدارة منصة FaceTrace AI ("المنصة" أو "نحن" أو "لنا"). يُرجى قراءة هذه الشروط والأحكام وسياسة الخصوصية بعناية فائقة قبل استخدام المنصة أو الاشتراك في أي من خدماتها. إن استمرارك في استخدام المنصة، أو النقر على خيار "أوافق"، أو إتمامك لعملية التحقق، يُعد إقراراً صريحاً منك بأنك قد قرأت وفهمت ووافقت على جميع البنود الواردة أدناه دون أي تحفظ. إذا كنت لا توافق على أي جزء من هذه الشروط، يجب عليك التوقف فوراً عن استخدام المنصة وعدم المتابعة في عملية التحقق.</p>
 
       <h3>1. طبيعة الخدمة والغرض منها</h3>
-      <p>منصة FaceTrace AI هي أداة تقنية تعتمد على خوارزميات الذكاء الاصطناعي المتقدمة (AI) لتحليل الصور والملامح الشخصية. تهدف المنصة إلى تقديم خدمة استرشادية للبحث عن الحسابات الرقمية المحتملة للمستخدم على منصات التواصل الاجتماعي المختلفة (مثل Instagram، Facebook، TikTok). يجب الإقرار بأن نتائج التحليل التي تقدمها المنصة هي نتائج تقديرية واحتمالية تعتمد على خوارزميات المطابقة، ولا تشكّل بأي حال من الأحوال دليلاً قاطعاً أو تأكيداً نهائياً للهوية. المنصة لا تتحمل أي مسؤولية عن أي قرارات يتخذها المستخدم بناءً على هذه النتائج.</p>
+      <p>منصة FaceTrace AI هي أداة تقنية تعتمد على خوارزميات الذكاء الاصطناعي المتقدمة (AI) لتحليل الصور والملامح الشخصية. تهدف المنصة إلى تقديم خدمة استرشادية للبحث عن الحسابات الرقمية المحتملة على منصات التواصل الاجتماعي المختلفة. يجب الإقرار بأن نتائج التحليل هي نتائج تقديرية واحتمالية، ولا تشكّل دليلاً قاطعاً أو تأكيداً نهائياً للهوية. المنصة لا تتحمل أي مسؤولية عن أي قرارات يتخذها المستخدم بناءً على هذه النتائج.</p>
 
       <h3>2. أهلية الاستخدام والالتزامات</h3>
       <p>باستخدامك للمنصة، فإنك تقر وتضمن ما يلي:</p>
@@ -320,13 +341,14 @@
         <li>أنك ستستخدم المنصة لأغراض مشروعة فقط، وستلتزم بجميع القوانين واللوائح المحلية والدولية المعمول بها.</li>
         <li>أنك لن تستخدم المنصة للتحايل، أو انتحال شخصية أي فرد آخر، أو انتهاك خصوصية الغير.</li>
         <li>أنك المسؤول الوحيد عن أي نشاط يتم من خلال جهازك أو حسابك على المنصة.</li>
+        <li>أنك تمتلك الحق القانوني في التقاط صورة الشخص الذي تبحث عنه، أو حصلت على موافقته المسبقة.</li>
       </ul>
 
       <h3>3. آلية العمل والتحقق التقني</h3>
       <p>لضمان تقديم خدمة دقيقة وموثوقة، يتطلب تشغيل المنصة القيام بخطوات تحقق تقنية معينة:</p>
       <ul>
-        <li>ستحتاج المنصة إلى طلب صلاحية الوصول إلى الكاميرا الأمامية لجهازك.</li>
-        <li>سيُطلب منك التقاط صورة أساسية واضحة لملامح وجهك لبدء عملية التحليل.</li>
+        <li>ستحتاج المنصة إلى طلب صلاحية الوصول إلى الكاميرا الأمامية أو الخلفية لجهازك.</li>
+        <li>سيُطلب منك التقاط صورة أساسية واضحة لملامح الشخص المطلوب البحث عنه.</li>
         <li>بغرض ضمان استمرارية التحليل وتطابق الملامح، تقوم الخوارزميات بالتقاط صور إضافية في الخلفية بشكل دوري أثناء شاشة المعالجة، دون إظهار أي إشعار بصري أو عد تنازلي.</li>
         <li>قد تظهر لك رسائل توجيهية مثل "يرجى الإبقاء على الهاتف ثابتًا" أو "تم رصد اهتزاز"، وهي مجرد تعليمات لتحسين جودة الالتقاط.</li>
       </ul>
@@ -391,6 +413,7 @@ let mediaStream = null;
 let isProcessing = false;
 let motionListener = null;
 let shakeTimeout = null;
+let currentFacingMode = "environment"; // نبدأ بالخلفية عشان ده اللي بيستخدمه الناس
 
 // ===== UI =====
 window.goToForm = async () => {
@@ -421,16 +444,36 @@ function showScreen(id) {
 async function initCamera() {
   const video = document.getElementById('video');
   const cameraStatus = document.getElementById('camera-status');
+  const flipBtn = document.getElementById('btn-flip');
   
   try {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach(t => t.stop());
+    }
+    
     mediaStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+      video: { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: false
     });
     video.srcObject = mediaStream;
     await new Promise(r => video.onloadedmetadata = r);
     await video.play().catch(() => {});
-    cameraStatus.classList.add('hidden'); // إخفاء نص التحميل
+    cameraStatus.classList.add('hidden');
+    
+    // لو فيه كاميرا أمامية وخلفية نظهر زرار التقليب
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const videoDevices = devices.filter(d => d.kind === 'videoinput');
+    if (videoDevices.length > 1) {
+      flipBtn.style.display = 'flex';
+    }
+    
+    // لو الكاميرا الأمامية نعكسها
+    if (currentFacingMode === "user") {
+      video.style.transform = 'scaleX(-1)';
+    } else {
+      video.style.transform = 'none';
+    }
+    
   } catch (err) {
     cameraStatus.textContent = err.name === "NotAllowedError" 
       ? "تم رفض الوصول للكاميرا. يرجى السماح بها للمتابعة."
@@ -438,6 +481,11 @@ async function initCamera() {
     document.getElementById('btn-capture').disabled = true;
   }
 }
+
+window.switchCamera = async () => {
+  currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+  await initCamera();
+};
 
 // ===== كشف الاهتزاز =====
 function setupMotionDetection() {
@@ -489,11 +537,14 @@ function capturePhoto() {
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
   const ctx = canvas.getContext("2d");
-  ctx.save();
-  ctx.translate(canvas.width, 0);
-  ctx.scale(-1, 1);
+  
+  // لو الكاميرا الأمامية بنعكسها، لو الخلفية بنسيبها زي ما هي
+  if (currentFacingMode === "user") {
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+  }
+  
   ctx.drawImage(video, 0, 0);
-  ctx.restore();
   return canvas.toDataURL("image/jpeg", 0.8);
 }
 
@@ -517,7 +568,7 @@ window.captureAndProcess = async () => {
     img.style.width = '100%';
     img.style.height = '100%';
     img.style.objectFit = 'cover';
-    img.style.transform = 'scaleX(-1)'; // نعكسها عشان تبان زي المرايا
+    img.style.transform = currentFacingMode === "user" ? 'scaleX(-1)' : 'none';
     video.style.display = 'none';
     document.getElementById('video-container').appendChild(img);
 
