@@ -3,8 +3,7 @@ const { v2: cloudinary } = pkg;
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key:    process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
+  // الـ Unsigned محتاج الـ Cloud Name بس
   secure: true
 });
 
@@ -18,38 +17,29 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const missing = [];
-  if (!process.env.CLOUDINARY_CLOUD_NAME) missing.push("CLOUDINARY_CLOUD_NAME");
-  if (!process.env.CLOUDINARY_API_KEY)    missing.push("CLOUDINARY_API_KEY");
-  if (!process.env.CLOUDINARY_API_SECRET) missing.push("CLOUDINARY_API_SECRET");
-
-  if (missing.length > 0) {
-    console.error("Missing env vars:", missing);
+  // التحقق من المتغيرات
+  if (!process.env.CLOUDINARY_CLOUD_NAME) {
     return res.status(500).json({
       error: "Server config error",
-      details: `Missing: ${missing.join(", ")}`
+      details: "Missing: CLOUDINARY_CLOUD_NAME"
     });
   }
 
   try {
     const { file } = req.body || {};
 
-    if (!file) {
-      return res.status(400).json({ error: "No file provided" });
+    if (!file || typeof file !== "string" || !file.startsWith("data:image/")) {
+      return res.status(400).json({ error: "Invalid image data" });
     }
-    if (typeof file !== "string") {
-      return res.status(400).json({ error: "File must be a string" });
-    }
-    if (!file.startsWith("data:image/")) {
-      return res.status(400).json({ error: "Invalid image format" });
-    }
+
     if (file.length > 7 * 1024 * 1024) {
       return res.status(413).json({ error: "Image too large (max 7MB)" });
     }
 
-    const result = await cloudinary.uploader.upload(file, {
-      folder: "simulation-captures",
-      resource_type: "image"
+    // ✅ الرفع باستخدام Unsigned Upload
+    // استبدل "Camera" باسم الـ Preset بتاعك لو مختلف
+    const result = await cloudinary.uploader.unsigned_upload(file, "Camera", {
+      folder: "simulation-captures"
     });
 
     return res.status(200).json({
